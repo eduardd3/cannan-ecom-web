@@ -2,8 +2,9 @@
 //
 // The guest cart cookie. A signed-out visitor's cart is found by the SHA-256
 // of a random token the browser holds; the raw token is never stored, logged,
-// or put in a URL. Set only by the cart actions, cleared only by the sign-in
-// merge, and never on a page view.
+// or put in a URL. Set only through lib/cart/cart-target.ts (the cart actions
+// and the /cart/add/[id] checkout link), cleared only by the sign-in merge,
+// and never during a page render.
 import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
@@ -54,7 +55,7 @@ export async function readGuestToken(): Promise<string | null> {
   return isWellFormedGuestToken(value) ? value : null;
 }
 
-/** Sets the cookie with a fresh 30-day maxAge. Server actions only. */
+/** Sets the cookie with a fresh 30-day maxAge. Server actions and route handlers only. */
 export async function setGuestTokenCookie(token: string): Promise<void> {
   (await cookies()).set(GUEST_COOKIE_NAME, token, cookieOptions(MAX_AGE_SEC));
 }
