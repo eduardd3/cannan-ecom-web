@@ -11,7 +11,8 @@ import { headers } from "next/headers";
 import type { ProductStatus } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { checkLimit, clientIp, guestCartAddLimiter, guestCartCreateLimiter } from "@/lib/rate-limit";
-import { generateGuestToken, hashGuestToken, refreshGuestTokenCookie, setGuestTokenCookie } from "./guest-token";
+import { cartTarget, openCart, persistGuestCookie } from "./cart-target";
+import { refreshGuestTokenCookie } from "./guest-token";
 import { cartOwnerWhere } from "./queries";
 import { getCurrentCartOwner } from "./session";
 import {
@@ -53,25 +54,10 @@ async function refreshGuestCookie(owner: CartOwner | null) {
 // addToCart
 // ---------------------------------------------------------------------------
 
-type CartTarget = CartOwner | { kind: "new-guest"; token: string };
-
-// Which cart an add writes to. No owner, or a guest whose cart is gone
-// (pruned, or a cookie from another environment), gets a fresh token, never a
-// cart under the cookie's hash: the server only creates carts for tokens it
-// generated itself.
-async function cartTarget(owner: CartOwner | null): Promise<CartTarget> {
-  if (owner?.kind === "user") return owner;
-  if (owner) {
-    const cart = await prisma.cart.findUnique({ where: { guestTokenHash: owner.tokenHash }, select: { id: true } });
-    if (cart) return owner;
-  }
-  return { kind: "new-guest", token: generateGuestToken() };
-}
-
 /**
  * Adds a variant to the visitor's cart, or increases its quantity if the line
  * already exists. Creates the cart on first use: for a signed-out visitor
- * that's a guest cart plus its cookie, the only place the cookie is set.
+ * that's a guest cart plus its cookie (lib/cart/cart-target.ts).
  *
  * Stock here is a SOFT check: it caps the quantity so the UI is honest, but
  * doesn't reserve anything. The authoritative check happens at checkout.
@@ -105,20 +91,7 @@ export async function addToCart(
     }
 
     const { desired, final } = await prisma.$transaction(async (tx) => {
-      const now = new Date();
-      // userId is @unique, so concurrent first adds can't create two user
-      // carts. Two cookieless first adds can create two guest carts; the
-      // last Set-Cookie wins and pruning removes the other (accepted).
-      const cart =
-        target.kind === "user"
-          ? await tx.cart.upsert({
-              where: { userId: target.userId },
-              create: { userId: target.userId },
-              update: { updatedAt: now },
-            })
-          : target.kind === "guest"
-            ? await tx.cart.update({ where: { guestTokenHash: target.tokenHash }, data: { updatedAt: now } })
-            : await tx.cart.create({ data: { guestTokenHash: hashGuestToken(target.token) } });
+      const cart = await openCart(tx, target);
 
       const existing = await tx.cartItem.findUnique({
         where: { cartId_variantId: { cartId: cart.id, variantId } },
@@ -139,8 +112,7 @@ export async function addToCart(
     });
 
     // After the commit, so a failed add never hands out a cookie.
-    if (target.kind === "new-guest") await setGuestTokenCookie(target.token);
-    else await refreshGuestCookie(target);
+    await persistGuestCookie(target);
 
     // The whole layout, not just /cart: the header's cart badge is on every page.
     revalidatePath("/", "layout");
