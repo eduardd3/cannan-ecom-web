@@ -1,14 +1,127 @@
-import { describe, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-//  Lalo writes trackPurchase and trackBeginCheckout; these become real tests then.
+//  Runs in node: window and document are small fakes, enough for gtag.ts.
+//  "The tag is set up" means applyConsent(true) has run, exactly as on a real
+//  page; what was sent is read back from window.dataLayer, the queue gtag()
+//  pushes to. So these tests check behavior, not how the functions check it.
+
+const PURCHASE_ENV = "NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO";
+const BEGIN_ENV = "NEXT_PUBLIC_GOOGLE_ADS_BEGIN_CHECKOUT_SEND_TO";
+const PURCHASE_SEND_TO = "AW-TEST/purchase";
+const BEGIN_SEND_TO = "AW-TEST/begin";
+
+type FakeWindow = { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
+let win: FakeWindow;
+let appendChild: ReturnType<typeof vi.fn>;
+
+//  gtag.ts remembers in a module variable whether it set up the tag, so each
+//  test starts from a fresh copy of the module (a fresh page load).
+async function freshGtag() {
+  vi.resetModules();
+  return import("./gtag");
+}
+
+//  The "conversion" events in the queue, as plain arrays. dataLayer holds
+//  `arguments` objects; consent/js/config commands are filtered out.
+function conversions(): unknown[][] {
+  return (win.dataLayer ?? [])
+    .map((entry) => Array.from(entry as ArrayLike<unknown>))
+    .filter((args) => args[0] === "event" && args[1] === "conversion");
+}
+
+beforeEach(() => {
+  win = {};
+  appendChild = vi.fn();
+  vi.stubGlobal("window", win);
+  vi.stubGlobal("document", { createElement: () => ({}), head: { appendChild } });
+  vi.stubEnv("NEXT_PUBLIC_GOOGLE_TAG_ID", "AW-TEST");
+  vi.stubEnv(PURCHASE_ENV, PURCHASE_SEND_TO);
+  vi.stubEnv(BEGIN_ENV, BEGIN_SEND_TO);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+const purchase = { transactionId: "cs_test_123", valueCents: 1999, currency: "usd" };
+const begin = { valueCents: 4500, currency: "usd" };
+
 describe("trackPurchase", () => {
-  it.todo("does nothing when NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO is unset");
-  it.todo("does nothing, and never loads the tag, when window.gtag isn't set up");
-  it.todo("sends a conversion with send_to, value in dollars, upper-case currency and the transaction id");
+  it("does nothing when NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO is unset", async () => {
+    vi.stubEnv(PURCHASE_ENV, undefined);
+    const gtag = await freshGtag();
+    gtag.applyConsent(true);
+
+    gtag.trackPurchase(purchase);
+
+    expect(conversions()).toEqual([]);
+  });
+
+  it("does nothing, and never loads the tag, when the tag isn't set up", async () => {
+    const gtag = await freshGtag();
+
+    gtag.trackPurchase(purchase);
+
+    expect(win.dataLayer).toBeUndefined();
+    expect(win.gtag).toBeUndefined();
+    expect(appendChild).not.toHaveBeenCalled();
+  });
+
+  it("sends a conversion with send_to, value in dollars, upper-case currency and the transaction id", async () => {
+    const gtag = await freshGtag();
+    gtag.applyConsent(true);
+
+    gtag.trackPurchase(purchase);
+
+    expect(conversions()).toEqual([
+      ["event", "conversion", { send_to: PURCHASE_SEND_TO, value: 19.99, currency: "USD", transaction_id: "cs_test_123" }],
+    ]);
+  });
+
+  it("does nothing on the server (no window)", async () => {
+    vi.stubGlobal("window", undefined);
+    const gtag = await freshGtag();
+
+    expect(() => gtag.trackPurchase(purchase)).not.toThrow();
+  });
 });
 
 describe("trackBeginCheckout", () => {
-  it.todo("does nothing when NEXT_PUBLIC_GOOGLE_ADS_BEGIN_CHECKOUT_SEND_TO is unset");
-  it.todo("does nothing, and never loads the tag, when window.gtag isn't set up");
-  it.todo("sends a conversion with send_to, value in dollars and upper-case currency, without a transaction id");
+  it("does nothing when NEXT_PUBLIC_GOOGLE_ADS_BEGIN_CHECKOUT_SEND_TO is unset", async () => {
+    vi.stubEnv(BEGIN_ENV, undefined);
+    const gtag = await freshGtag();
+    gtag.applyConsent(true);
+
+    gtag.trackBeginCheckout(begin);
+
+    expect(conversions()).toEqual([]);
+  });
+
+  it("does nothing, and never loads the tag, when the tag isn't set up", async () => {
+    const gtag = await freshGtag();
+
+    gtag.trackBeginCheckout(begin);
+
+    expect(win.dataLayer).toBeUndefined();
+    expect(win.gtag).toBeUndefined();
+    expect(appendChild).not.toHaveBeenCalled();
+  });
+
+  it("sends a conversion with send_to, value in dollars and upper-case currency, without a transaction id", async () => {
+    const gtag = await freshGtag();
+    gtag.applyConsent(true);
+
+    gtag.trackBeginCheckout(begin);
+
+    //  toEqual on the whole object also fails if transaction_id is present.
+    expect(conversions()).toEqual([["event", "conversion", { send_to: BEGIN_SEND_TO, value: 45, currency: "USD" }]]);
+  });
+
+  it("does nothing on the server (no window)", async () => {
+    vi.stubGlobal("window", undefined);
+    const gtag = await freshGtag();
+
+    expect(() => gtag.trackBeginCheckout(begin)).not.toThrow();
+  });
 });
