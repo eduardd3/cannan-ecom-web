@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { consentEnabled } from "@/lib/consent/config";
 import { getServerSnapshot, getSnapshot, loadDecision, saveChoice, subscribe } from "@/lib/consent/store";
+import type { ConsentDecision } from "@/lib/consent/types";
 import CookieBanner from "./cookie-banner";
 import PrivacyChoicesPanel from "./privacy-choices-panel";
 
@@ -11,6 +12,9 @@ type ConsentContextValue = {
   //  panel closes. Passed in rather than read from document.activeElement,
   //  because Safari doesn't focus a button on click.
   openPreferences: (opener: HTMLElement) => void;
+  //  null until the provider has decided after mount (and applyConsent has
+  //  run), then the current decision, updated after every choice.
+  decision: ConsentDecision | null;
 };
 
 const ConsentContext = createContext<ConsentContextValue | null>(null);
@@ -18,6 +22,14 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 //  null when the feature is off (no tag id), so callers render nothing.
 export function useConsent() {
   return useContext(ConsentContext);
+}
+
+//  For code that must wait for the tag to be set up (conversion events).
+//  React runs a child's effects before its parent's, so a page's mount effect
+//  runs before this provider's loadDecision(). Waiting for a non-null decision
+//  makes the order explicit. Stays null forever when the feature is off.
+export function useConsentDecision(): ConsentDecision | null {
+  return useContext(ConsentContext)?.decision ?? null;
 }
 
 //  Mounted once, in the root layout, around every page (storefront, /id and
@@ -42,6 +54,7 @@ function ConsentManager({ children }: { children: React.ReactNode }) {
     openPreferences: (from) => {
       if (decision) setOpener(from);
     },
+    decision,
   };
 
   return (

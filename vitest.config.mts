@@ -34,6 +34,19 @@ export default defineConfig({
       {
         ...shared,
         test: {
+          //  Client components and hooks, in a simulated browser. .tsx only,
+          //  so the node unit tests never pay for the DOM setup.
+          name: "dom",
+          environment: "happy-dom",
+          //  https, so cookies behave as in production (Secure is set).
+          environmentOptions: { happyDOM: { url: "https://localhost:3000" } },
+          include: ["src/**/*.test.tsx"],
+          setupFiles: ["test/dom-setup.ts"],
+        },
+      },
+      {
+        ...shared,
+        test: {
           name: "db",
           environment: "node",
           include: ["src/**/*.db.test.ts"],
