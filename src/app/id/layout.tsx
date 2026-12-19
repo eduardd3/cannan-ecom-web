@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
+import PrivacyChoicesButton from "@/app/components/consent/privacy-choices-button";
+import { consentEnabled } from "@/lib/consent/config";
 
 //  Same 1200px as Container, but with the auth mockups' 16px/24px gutters.
 //  Not Container itself: overriding its px-5 with px-4 via className would
@@ -52,6 +54,12 @@ export default function IdentityLayout({
           © {new Date().getFullYear()} Cannan. All rights reserved. ·{" "}
           <Link href="/terms" className={footerLink}>Terms</Link> ·{" "}
           <Link href="/privacy" className={footerLink}>Privacy</Link> ·{" "}
+          {/* Only when the consent feature is on (tag id set). */}
+          {consentEnabled && (
+            <>
+              <PrivacyChoicesButton className={footerLink} /> ·{" "}
+            </>
+          )}
           <span className="text-gold-ink italic">
             For you and yours · <span lang="es">Para ti y los tuyos</span>
           </span>
