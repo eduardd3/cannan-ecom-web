@@ -129,7 +129,7 @@ export default function Shipping() {
     <PolicyTemplate
       eyebrow="Help"
       title="Shipping"
-      updated="December 19, 2026"
+      updated="December 18, 2026"
       sections={sections}
       crossLink={{
         label: "Returns, cancellations, and order problems",

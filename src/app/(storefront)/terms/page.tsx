@@ -187,7 +187,7 @@ export default function Terms() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Terms of Service"
-      updated="December 19, 2026"
+      updated="December 18, 2026"
       lead={
         <p>
           These Terms of Service (&quot;Terms&quot;) govern your use of

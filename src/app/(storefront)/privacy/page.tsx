@@ -209,7 +209,7 @@ export default function Privacy() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="December 19, 2026"
+      updated="December 18, 2026"
       lead={
         <p>
           This Privacy Policy describes how CANNAN LLC (&quot;Cannan,&quot;

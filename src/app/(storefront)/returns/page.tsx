@@ -153,7 +153,7 @@ export default function Returns() {
     <PolicyTemplate
       eyebrow="Help"
       title="Returns & Refunds"
-      updated="December 19, 2026"
+      updated="December 18, 2026"
       lead={
         <p>
           This policy applies to orders placed on shopcannan.com. Orders placed
