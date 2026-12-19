@@ -74,7 +74,7 @@ const sections: PolicySection[] = [
           back to you, at our discretion.
         </p>
         <p>
-          Seasonal items are final sale. Items made for a specific holiday or
+          <strong>Seasonal items are final sale.</strong> Items made for a specific holiday or
           season, such as Easter candles, are not eligible for change-of-mind
           returns and are marked as final sale on their product pages. They
           remain fully covered under &quot;
@@ -104,7 +104,8 @@ const sections: PolicySection[] = [
         </p>
         <p>
           When we need an item returned, we provide a prepaid return label at no
-          cost to you. Items broken beyond repair do not need to be returned.
+          cost to you, either inside your replacement package or by email. Items
+          broken beyond repair do not need to be returned.
         </p>
       </>
     ),
@@ -152,7 +153,7 @@ export default function Returns() {
     <PolicyTemplate
       eyebrow="Help"
       title="Returns & Refunds"
-      updated="October 16, 2026"
+      updated="December 19, 2026"
       lead={
         <p>
           This policy applies to orders placed on shopcannan.com. Orders placed

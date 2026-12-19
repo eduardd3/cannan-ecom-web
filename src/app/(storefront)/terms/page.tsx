@@ -17,20 +17,25 @@ const sections: PolicySection[] = [
     title: "Orders and pricing",
     content: (
       <ul>
-        <li>Prices are in US dollars. Applicable sales tax is calculated at checkout.</li>
+        <li>Prices are in U.S. dollars. Applicable sales tax is calculated at checkout.</li>
         <li>
-          An order is accepted once your payment is processed. We may cancel an
-          order and fully refund it if an item becomes unavailable, or if a
-          pricing or listing error was made.
+          An order is accepted once your payment is processed. We may refuse or
+          cancel an order, and will fully refund any amount charged, if a product
+          becomes unavailable, if we suspect fraud, or if a pricing or listing
+          error was made.
         </li>
         <li>
-          We try to describe and photograph products accurately, but colors,
-          details, and dimensions may vary slightly. Listed dimensions are
-          approximate.
+          Payments are processed by Stripe, Inc. You represent that you are
+          authorized to use the payment method you provide.
         </li>
         <li>
-          Orders placed through our Amazon or Walmart shops are governed by that
-          marketplace&apos;s terms and policies.
+          We describe and photograph products as accurately as we can.
+          Individual pieces may vary slightly in color, paint, finish, and
+          detail, and listed dimensions are approximate.
+        </li>
+        <li>
+          Orders placed through our Amazon or Walmart storefronts are governed
+          by those marketplaces&apos; terms.
         </li>
       </ul>
     ),
@@ -42,7 +47,7 @@ const sections: PolicySection[] = [
       <p>
         Our <Link href="/shipping">Shipping</Link> and{" "}
         <Link href="/returns">Returns &amp; Refunds</Link> policies are part of
-        these terms.
+        these Terms.
       </p>
     ),
   },
@@ -51,9 +56,12 @@ const sections: PolicySection[] = [
     title: "Your account",
     content: (
       <p>
-        You are responsible for keeping your password secure and for activity
-        under your account. Please give us accurate information. We may suspend
-        accounts that are used for fraud or abuse.
+        You must be at least eighteen years old, or have a parent&apos;s or
+        guardian&apos;s consent, to create an account or place an order. You
+        agree to provide accurate information and are responsible for keeping
+        your password secure and for activity under your account. We may
+        suspend or close accounts used for fraud, abuse, or violation of these
+        Terms.
       </p>
     ),
   },
@@ -72,8 +80,26 @@ const sections: PolicySection[] = [
     title: "Site content",
     content: (
       <p>
-        The Cannan name, logo, and site content belong to CANNAN LLC. Don&apos;t
-        copy or reuse them without our permission.
+        The Cannan name, logo, product photography, and all other Site content
+        belong to CANNAN LLC. You may use the Site for personal, non-commercial
+        purposes only and may not copy or reuse its content without our written
+        permission. You may not use the Site for any unlawful or fraudulent
+        purpose, use automated means to scrape or access it, or interfere with
+        its operation or security.
+      </p>
+    ),
+  },
+  {
+    id: "disclaimer-of-warranties",
+    title: "Disclaimer of warranties",
+    content: (
+      <p>
+        <strong>
+          Except as stated in these Terms and our Shipping and Returns &amp;
+          Refunds policies, the Site and products are provided &quot;as
+          is,&quot; without warranties of any kind, express or implied, to the
+          fullest extent permitted by law.
+        </strong>
       </p>
     ),
   },
@@ -82,25 +108,66 @@ const sections: PolicySection[] = [
     title: "Limitation of liability",
     content: (
       <p>
-        To the extent the law allows, our liability for any claim related to a
-        purchase is limited to the amount you paid for that purchase. Nothing in
-        these terms limits rights you have under consumer protection laws that
-        can&apos;t be waived.
+        <strong>
+          To the fullest extent permitted by law, we are not liable for any
+          indirect, incidental, or consequential damages, and our total
+          liability for any claim related to a purchase is limited to the amount
+          you paid for that purchase.
+        </strong>{" "}
+        Nothing in these Terms limits rights you have under consumer protection
+        laws that cannot be waived.
+      </p>
+    ),
+  },
+  {
+    id: "indemnification",
+    title: "Indemnification",
+    content: (
+      <p>
+        You agree to indemnify CANNAN LLC against claims and expenses, including
+        reasonable attorneys&apos; fees, arising from your violation of these
+        Terms or misuse of the Site.
       </p>
     ),
   },
   {
     id: "governing-law",
     title: "Governing law",
-    content: <p>These terms are governed by the laws of the State of California.</p>,
+    content: <p>These Terms are governed by the laws of the State of California.</p>,
+  },
+  {
+    id: "notice-to-california-consumers",
+    title: "Notice to California consumers",
+    content: (
+      <p>
+        Under California Civil Code § 1789.3, the provider of the Site is CANNAN
+        LLC, 16172 Manzanita St, Hesperia, CA 92345, (760) 278-1901. California
+        users may contact the Complaint Assistance Unit of the Division of
+        Consumer Services of the California Department of Consumer Affairs at
+        1625 North Market Blvd., Suite N 112, Sacramento, CA 95834, or (800)
+        952-5210.
+      </p>
+    ),
+  },
+  {
+    id: "general",
+    title: "General",
+    content: (
+      <p>
+        These Terms, together with our Privacy Policy and our Shipping and
+        Returns &amp; Refunds policies, are the entire agreement between you and
+        us. If any provision is found unenforceable, the rest remains in effect.
+        Our failure to enforce a provision is not a waiver of it.
+      </p>
+    ),
   },
   {
     id: "changes",
     title: "Changes",
     content: (
       <p>
-        We may update these terms. The version posted when you place an order
-        applies to that order.
+        We may update these Terms by posting a new version here. The version
+        posted when you place an order applies to that order.
       </p>
     ),
   },
@@ -109,7 +176,7 @@ const sections: PolicySection[] = [
     title: "Contact",
     content: (
       <p>
-        Questions about these terms? Email <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
+        Questions about these Terms? Email <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>.
       </p>
     ),
   },
@@ -120,12 +187,13 @@ export default function Terms() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Terms of Service"
-      updated="October 26, 2026"
+      updated="December 19, 2026"
       lead={
         <p>
-          These terms apply when you use www.shopcannan.com or buy from CANNAN LLC
-          (&quot;Cannan,&quot; &quot;we&quot;). By using the site or placing an
-          order, you agree to them.
+          These Terms of Service (&quot;Terms&quot;) govern your use of
+          www.shopcannan.com (the &quot;Site&quot;) and purchases from CANNAN LLC
+          (&quot;Cannan,&quot; &quot;we,&quot; or &quot;us&quot;). By using the
+          Site or placing an order, you agree to these Terms.
         </p>
       }
       sections={sections}
