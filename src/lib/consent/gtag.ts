@@ -64,3 +64,27 @@ export function applyConsent(adsOn: boolean): void {
     analytics_storage: "denied",
   });
 }
+
+// Google Ads conversions. Called only by the components in
+// app/components/analytics, and only once the consent decision says ads are on.
+// Until these are filled in they do nothing.
+
+export function trackPurchase(input: {
+  transactionId: string;
+  valueCents: number;
+  currency: string;
+}): void {
+  // TODO 1: read NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO; unset → return.
+  // TODO 2: the tag isn't loaded (no window.gtag) → return. Never load it here.
+  // TODO 3: send gtag('event', 'conversion', { send_to, value, currency, transaction_id }).
+  //   value is in dollars (cents / 100); currency is upper case ("USD").
+}
+
+export function trackBeginCheckout(input: {
+  valueCents: number;
+  currency: string;
+}): void {
+  // TODO 1: read NEXT_PUBLIC_GOOGLE_ADS_BEGIN_CHECKOUT_SEND_TO; unset → return.
+  // TODO 2: same loaded check as trackPurchase.
+  // TODO 3: send the conversion event with send_to, value and currency (no transaction_id).
+}
