@@ -77,9 +77,14 @@ const sections: PolicySection[] = [
             email before your order ships.
           </li>
           <li>
-            If a package is returned to us because of an incorrect address, or
-            because of a delivery obstacle we were not told about, you are
-            responsible for the cost of reshipping it.
+            If a package is returned to us because of an incorrect or incomplete
+            address, we will contact you to confirm the correct address and
+            reship it once at no cost.
+          </li>
+          <li>
+            If a package is returned to us because of a delivery obstacle we
+            were not told about, you are responsible for the cost of reshipping
+            it.
           </li>
           <li>
             We are not responsible for packages delivered to an incorrect address
@@ -96,9 +101,9 @@ const sections: PolicySection[] = [
       <>
         <p>
           If your order arrives damaged, defective, incorrect, or incomplete, or
-          if your package does not arrive, see &quot;
-          <Link href="/returns#problems-with-your-order">Problems with your order</Link>
-          &quot; in our Returns &amp; Refunds policy.
+          if your package does not arrive, see &quot;Problems with your
+          order&quot; in our <Link href="/returns">Returns &amp; Refunds</Link>{" "}
+          policy.
         </p>
         <ul>
           <li>
@@ -124,7 +129,7 @@ export default function Shipping() {
     <PolicyTemplate
       eyebrow="Help"
       title="Shipping"
-      updated="October 28, 2026"
+      updated="December 18, 2026"
       sections={sections}
       crossLink={{
         label: "Returns, cancellations, and order problems",

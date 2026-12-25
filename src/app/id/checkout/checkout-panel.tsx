@@ -10,6 +10,7 @@ import {
 import type { StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
 import Link from "next/link";
 
+import BeginCheckout from "@/app/components/analytics/begin-checkout";
 import FormBanner from "@/app/components/form/form-banner";
 import { buttonClass, textLinkClass } from "@/app/components/form/styles";
 import TextField from "@/app/components/form/text-field";
@@ -153,6 +154,9 @@ export default function CheckoutPanel({ checkout, heading, lines, email }: Check
 
     return (
         <CheckoutLayout heading={heading} lines={lines} totals={totals}>
+            {/* Renders nothing. Mounted here, once Stripe's session is ready,
+                so the value and currency are the session's own. */}
+            <BeginCheckout valueCents={checkout.total.subtotal.minorUnitsAmount} currency={checkout.currency} />
             <form onSubmit={handlePay} noValidate>
                 <section aria-label="Express checkout">
                     <ExpressCheckoutElement
