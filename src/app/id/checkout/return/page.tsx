@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Stripe from "stripe"; // value import: `instanceof Stripe.errors.StripeError` needs it at runtime
 
+import PurchaseConversion from "@/app/components/analytics/purchase-conversion";
 import { formatCents } from "@/lib/cart/format";
 import { hashGuestToken, readGuestToken } from "@/lib/cart/guest-token";
 import { findGuestCartId } from "@/lib/cart/queries";
 import { getCurrentUserId } from "@/lib/cart/session";
+import { purchaseConversionProps } from "@/lib/checkout/purchase-conversion";
 import { canViewCheckoutSession } from "@/lib/checkout/return-access";
 import { getStripe } from "@/lib/stripe";
 import ReturnStatus from "./return-status";
@@ -99,21 +101,26 @@ export default async function CheckoutReturnPage({
     const email = session.customer_details?.email ?? undefined;
     const total = session.amount_total;
     const paid = session.payment_status !== "unpaid";
+    const conversion = purchaseConversionProps(session);
 
     return (
-        <ReturnStatus
-            eyebrow="Gracias"
-            title={paid ? "Thank you for your order" : "Your payment is processing"}
-            body={
-                paid
-                    ? "We've received your payment and are preparing your order. A confirmation is on its way to your email."
-                    : "We'll email you as soon as it's confirmed. Your order ships after that."
-            }
-            details={{ total: total !== null ? formatCents(total) : undefined, email }}
-            //  Whose session it is, not who's signed in: a guest order has no
-            //  orders page to view.
-            {...(session.client_reference_id ? { primary: viewOrders } : guestActions)}
-        />
+        <>
+            <ReturnStatus
+                eyebrow="Gracias"
+                title={paid ? "Thank you for your order" : "Your payment is processing"}
+                body={
+                    paid
+                        ? "We've received your payment and are preparing your order. A confirmation is on its way to your email."
+                        : "We'll email you as soon as it's confirmed. Your order ships after that."
+                }
+                details={{ total: total !== null ? formatCents(total) : undefined, email }}
+                //  Whose session it is, not who's signed in: a guest order has no
+                //  orders page to view.
+                {...(session.client_reference_id ? { primary: viewOrders } : guestActions)}
+            />
+            {/* Renders nothing; reports the sale to Google Ads if ads are on. */}
+            {conversion && <PurchaseConversion {...conversion} />}
+        </>
     );
 }
 

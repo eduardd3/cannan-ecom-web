@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, EB_Garamond, Geist_Mono } from "next/font/google";
 import { SITE_ORIGIN } from "@/lib/seo/site";
+import ConsentProvider from "./components/consent/consent-provider";
 import "./globals.css";
 
 //  DM Sans is the site font: globals.css maps --font-sans to it, so it is
@@ -57,7 +58,13 @@ export default function RootLayout({
       lang="en"
       className={`${geistMono.variable} ${dmSans.variable} ${ebGaramond.variable} antialiased`}
     >
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {/* Cookie banner and privacy panel for every page. A client component,
+            but it reads no cookies() here: it decides after mount, so pages
+            stay static. Renders no wrapper element, so the flex column above
+            still lays out the shells directly. */}
+        <ConsentProvider>{children}</ConsentProvider>
+      </body>
     </html>
   );
 }
