@@ -47,6 +47,10 @@ export const guestCheckoutLimiter = limiter("checkout-guest", 10, "10 m");
 // plus a cookie) count against the second, which stops cart-row flooding.
 export const guestCartAddLimiter = limiter("cart-add-guest", 30, "10 m");
 export const guestCartCreateLimiter = limiter("cart-create-guest", 10, "1 h");
+// Checkout link (/cart/add/[id]), guests only, per IP. Replaces both guest
+// cart limiters for that route; looser because Merchant Center rechecks
+// the URL. Starting point: tune it after watching real traffic.
+export const cartLinkGuestLimiter = limiter("cart-link-guest", 120, "10 m");
 
 export type LimitResult = { ok: boolean; retryAfterSec: number };
 
