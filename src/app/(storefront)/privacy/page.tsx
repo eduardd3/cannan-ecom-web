@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import PolicyTemplate from "@/app/components/policy/policy-template";
 import type { PolicySection } from "@/app/components/policy/types";
@@ -15,49 +16,56 @@ const sections: PolicySection[] = [
     id: "information-we-collect",
     title: "Information we collect",
     content: (
-      <ul>
-        <li>
-          <strong>Account information:</strong> your email address, your name if
-          you provide it, and your password, which we store only in hashed form.
-        </li>
-        <li>
-          <strong>Order information:</strong> the items you buy, your shipping
-          address, your email address, and order totals.
-        </li>
-        <li>
-          <strong>Payment information:</strong> payments are processed by
-          Stripe, including Apple Pay, Google Pay, and Link. You enter card
-          details in secure fields provided by Stripe on our checkout page;
-          they go directly to Stripe and never reach or are stored on our
-          servers. If you pay with a digital wallet, it shares the details
-          needed for your order with us, such as your name, email, and
-          shipping address. If you choose to save your details with Link,
-          Stripe&apos;s privacy policy applies to that.
-        </li>
-        <li>
-          <strong>Technical information:</strong> your IP address, which is used
-          briefly to protect sign-in, account, and contact forms from abuse.
-        </li>
-        <li>
-          <strong>Messages:</strong> anything you send us by email or through our contact form.
-        </li>
-      </ul>
+      <>
+        <p>
+          In the past twelve months, we have collected the following categories
+          of personal information:
+        </p>
+        <ul>
+          <li>
+            <strong>Identifiers:</strong> name, email address, shipping address,
+            IP address, and cookie identifiers, collected from you and
+            automatically from your device.
+          </li>
+          <li>
+            <strong>Commercial information:</strong> products purchased and
+            order, return, and refund history.
+          </li>
+          <li>
+            <strong>Internet activity:</strong> pages viewed, actions taken on
+            the Site, browser and device type, and approximate location derived
+            from your IP address.
+          </li>
+          <li>
+            <strong>Account credentials:</strong> your email address and
+            password. Passwords are stored only in hashed form.
+          </li>
+          <li>
+            <strong>Communications:</strong> messages you send us by email or
+            through our contact form.
+          </li>
+        </ul>
+        <p>
+          Payments are processed by Stripe, Inc. Card details are entered into
+          fields provided by Stripe and are not received or stored by us. If you
+          pay with a digital wallet, it provides us with the details needed to
+          complete your order.
+        </p>
+      </>
     ),
   },
   {
     id: "how-we-use-it",
     title: "How we use it",
     content: (
-      <>
-        <ul>
-          <li>To process, ship, and support your orders, including returns and refunds</li>
-          <li>To run your account, including verifying your email and resetting your password</li>
-          <li>To send emails about your account and orders</li>
-          <li>To prevent fraud and keep the site secure</li>
-          <li>To meet our legal, tax, and accounting obligations</li>
-        </ul>
-        <p>We do not send marketing emails unless you choose to receive them.</p>
-      </>
+      <p>
+        We use personal information to process and deliver orders, including
+        returns and refunds; to operate and secure accounts; to send messages
+        about your account and orders; to respond to your inquiries; to prevent
+        fraud and abuse; to comply with legal, tax, and accounting obligations;
+        and, unless you opt out, to measure the performance of our advertising.
+        We do not send marketing emails unless you choose to receive them.
+      </p>
     ),
   },
   {
@@ -66,16 +74,19 @@ const sections: PolicySection[] = [
     content: (
       <>
         <p>
-          We don&apos;t sell your personal information, and we don&apos;t share it
-          for advertising. We share it only with the service providers that help us
-          run the store, and only as needed for them to do so:
+          We disclose personal information to service providers that act on our
+          behalf: Stripe, for payments, fraud prevention, and sales tax;
+          shipping carriers; and our hosting, database, storage, and email
+          providers. We may also disclose information when required by law or
+          in connection with a sale or reorganization of our business.
         </p>
-        <ul>
-          <li>Stripe, for payments, fraud prevention, and sales tax calculation</li>
-          <li>Shipping carriers, such as USPS, UPS, and FedEx, to deliver your order</li>
-          <li>Our hosting, database, and email providers, who store data and send email for us</li>
-        </ul>
-        <p>We may also disclose information when the law requires it.</p>
+        <p>
+          We do not sell personal information. Unless you opt out, we share
+          identifiers and internet activity with Google LLC through the Google
+          tag for cross-context behavioral advertising, which California law
+          treats as &quot;sharing.&quot; We do not knowingly sell or share the
+          personal information of consumers under sixteen.
+        </p>
       </>
     ),
   },
@@ -84,10 +95,70 @@ const sections: PolicySection[] = [
     title: "Cookies",
     content: (
       <p>
-        We use a cookie to keep you signed in. We don&apos;t use advertising or
-        analytics cookies. Stripe may set its own cookies during checkout to
-        prevent fraud.
+        We use necessary cookies to keep you signed in, to keep your cart for up
+        to thirty days, and to remember your privacy choices for up to twelve
+        months. Stripe may set cookies during checkout to prevent fraud. Unless
+        you opt out, the Google tag uses advertising cookies to measure ad
+        performance; see{" "}
+        <a href="https://policies.google.com/technologies/partner-sites">
+          how Google uses this information
+        </a>
+        . We do not use analytics cookies. The Site does not respond to Do Not
+        Track signals but does honor Global Privacy Control.
       </p>
+    ),
+  },
+  {
+    id: "your-privacy-choices",
+    title: "Your privacy choices",
+    content: (
+      <>
+        <p>You may opt out of the sharing of your personal information at any time:</p>
+        <ul>
+          <li>
+            <strong>On our site:</strong> select &quot;Your Privacy Choices&quot;
+            at the bottom of any page, turn off Advertising, and save. You may
+            also select &quot;Reject all&quot; on the cookie notice. Your choice
+            applies to the browser and device you use and lasts twelve months.
+          </li>
+          <li>
+            <strong>With Global Privacy Control:</strong> we process Global
+            Privacy Control (GPC) signals in a frictionless manner. If your
+            browser sends a GPC signal, we treat it as an opt-out request and do
+            not load the Google tag. To turn on GPC, use a browser that supports
+            it, such as Firefox, Brave, or DuckDuckGo, or a browser extension.
+            See <a href="https://globalprivacycontrol.org">globalprivacycontrol.org</a>.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: "your-rights",
+    title: "Your rights",
+    content: (
+      <>
+        <p>
+          California residents have the right to know what personal information
+          we collect, use, and disclose; to request deletion or correction of
+          it; to opt out of its sharing; and not to be discriminated against for
+          exercising these rights. We extend these rights to residents of every
+          U.S. state.
+        </p>
+        <p>
+          To make a request, email <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a>{" "}
+          from the address on your account or order. We will verify your
+          identity by matching your request with information we hold and will
+          respond within 45 days, or within 90 days if we notify you that more
+          time is needed. An authorized agent may submit a request with your
+          signed permission. If we deny your request, you may appeal by replying
+          to our response.
+        </p>
+        <p>
+          We do not disclose personal information to third parties for their own
+          direct marketing.
+        </p>
+      </>
     ),
   },
   {
@@ -95,22 +166,10 @@ const sections: PolicySection[] = [
     title: "How long we keep it",
     content: (
       <p>
-        We keep account information while your account is open. We keep order
-        records for as long as we need them for tax, accounting, and legal
-        purposes.
-      </p>
-    ),
-  },
-  {
-    id: "your-choices-and-rights",
-    title: "Your choices and rights",
-    content: (
-      <p>
-        You can ask us to tell you what personal information we hold about you,
-        to correct it, or to delete it. California residents have these rights
-        under the California Consumer Privacy Act. To make a request, email{" "}
-        <a href={SUPPORT_MAILTO}>{SUPPORT_EMAIL}</a> from the address on your
-        account. We won&apos;t treat you differently for using these rights.
+        We keep account information while your account is open and order
+        records for as long as needed for tax, accounting, and legal purposes.
+        We use reasonable safeguards to protect personal information, but no
+        method of transmission or storage is completely secure.
       </p>
     ),
   },
@@ -119,7 +178,7 @@ const sections: PolicySection[] = [
     title: "Children",
     content: (
       <p>
-        Our store is not directed to children under 13, and we don&apos;t
+        The Site is not directed to children under thirteen, and we do not
         knowingly collect their personal information.
       </p>
     ),
@@ -129,8 +188,8 @@ const sections: PolicySection[] = [
     title: "Changes",
     content: (
       <p>
-        If we change this policy, we&apos;ll post the new version here and
-        update the date above.
+        We may update this Privacy Policy by posting a new version here and
+        updating the date above.
       </p>
     ),
   },
@@ -150,12 +209,14 @@ export default function Privacy() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="October 26, 2026"
+      updated="December 18, 2026"
       lead={
         <p>
-          This policy explains what information CANNAN LLC (&quot;Cannan,&quot;
-          &quot;we&quot;) collects when you use www.shopcannan.com, how we use it,
-          and the choices you have.
+          This Privacy Policy describes how CANNAN LLC (&quot;Cannan,&quot;
+          &quot;we,&quot; or &quot;us&quot;) collects, uses, and discloses
+          personal information through www.shopcannan.com (the
+          &quot;Site&quot;). It forms part of our{" "}
+          <Link href="/terms">Terms of Service</Link>.
         </p>
       }
       sections={sections}

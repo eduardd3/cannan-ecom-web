@@ -2,6 +2,8 @@ import Link from "next/link";
 import CannanMark from "@/app/components/brand/cannan-mark";
 import Container from "@/app/components/container";
 import GoldRule from "@/app/components/gold-rule";
+import PrivacyChoicesButton from "@/app/components/consent/privacy-choices-button";
+import { consentEnabled } from "@/lib/consent/config";
 import { listCollections } from "@/lib/catalog/queries";
 
 type FooterLink = { href: string; label: string };
@@ -50,6 +52,8 @@ const legalLinks = [
 const linkBase = "flex min-h-11 items-center transition-colors md:min-h-0";
 const serifLink = `${linkBase} font-serif text-title-md text-charcoal hover:underline underline-offset-4 decoration-1`;
 const plainLink = `${linkBase} text-body-md text-stone hover:text-charcoal`;
+//  Bottom-bar legal links, and the Your Privacy Choices button beside them.
+const legalLinkClass = "flex min-h-11 items-center transition-colors hover:text-charcoal md:min-h-0";
 
 //  "Wall label" layout: the brand block sits left, starting on the same line
 //  as the header's wordmark, and the columns end on the same line as the
@@ -102,15 +106,24 @@ export default async function SiteFooter() {
                     and links right. */}
                 <div className="mt-12 flex flex-col-reverse items-start gap-1 text-caption text-stone md:mt-28 md:flex-row md:items-center md:justify-between">
                     <p>© {new Date().getFullYear()} Cannan. All rights reserved.</p>
-                    <ul className="flex items-center gap-1.5">
+                    {/* flex-wrap: with the third link the row can be wider
+                        than a phone, so it wraps instead of overflowing. */}
+                    <ul className="flex flex-wrap items-center gap-1.5">
                         {legalLinks.map(({ href, label }, index) => (
                             <li key={href} className="flex items-center gap-1.5">
                                 {index > 0 && <span aria-hidden="true">·</span>}
-                                <Link href={href} className="flex min-h-11 items-center transition-colors hover:text-charcoal md:min-h-0">
+                                <Link href={href} className={legalLinkClass}>
                                     {label}
                                 </Link>
                             </li>
                         ))}
+                        {/* Only when the consent feature is on (tag id set). */}
+                        {consentEnabled && (
+                            <li className="flex items-center gap-1.5">
+                                <span aria-hidden="true">·</span>
+                                <PrivacyChoicesButton className={legalLinkClass} />
+                            </li>
+                        )}
                     </ul>
                 </div>
             </Container>
