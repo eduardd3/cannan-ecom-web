@@ -28,6 +28,7 @@ import StockCount from "../../inventory/stock-count";
 export type VariantRow = {
   id: number;
   sku: string;
+  inventorySku: string | null; // admin only
   option1Value: string | null;
   option2Value: string | null;
   label: string | null;
@@ -57,6 +58,7 @@ function valuesOf(variant: VariantRow): VariantFormValues {
     option2Value: variant.option2Value ?? "",
     price: formatPriceInput(variant.priceCents),
     sku: variant.sku,
+    inventorySku: variant.inventorySku ?? "",
     amazonAsin: variant.amazonAsin ?? "",
     gtin: variant.gtin ?? "",
     gtinVerified: variant.gtinVerified,
@@ -164,6 +166,9 @@ function VariantForm({
           required inputMode="decimal" placeholder="24.99" />
         <Field label="SKU" name="sku" field="sku" state={state} defaultValue={values?.sku}
           required maxLength={MAX_SKU_LENGTH} spellCheck={false} autoComplete="off" className="font-mono" />
+        <Field label="Inventory SKU (optional)" name="inventorySku" field="inventorySku" state={state}
+          defaultValue={values?.inventorySku} maxLength={MAX_SKU_LENGTH} spellCheck={false} autoComplete="off"
+          className="font-mono" hint="For stock only. Never shown to customers or sent to Google." />
         <Field label="Amazon ASIN (optional)" name="amazonAsin" field="amazonAsin" state={state}
           defaultValue={values?.amazonAsin} maxLength={10} spellCheck={false} autoComplete="off" />
         <Field label="GTIN / UPC (optional)" name="gtin" field="gtin" state={state}
@@ -287,6 +292,9 @@ function Row({
         {variant.label ?? "Default"}
         {!variant.isActive && <span className="ml-2 text-xs">· off</span>}
         {dimensions && <div className="text-xs text-adm-muted">{dimensions}</div>}
+        {variant.inventorySku && (
+          <div className="font-mono text-xs text-adm-muted">Inventory SKU {variant.inventorySku}</div>
+        )}
         {variant.amazonAsin && <div className="font-mono text-xs text-adm-muted">ASIN {variant.amazonAsin}</div>}
         {variant.gtin && (
           <div className="font-mono text-xs text-adm-muted">

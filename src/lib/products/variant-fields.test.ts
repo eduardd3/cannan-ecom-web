@@ -9,6 +9,7 @@ import {
   parseAsin,
   parseDimensions,
   parseGtin,
+  parseInventorySku,
   parseMpn,
   parseOptionPair,
   parsePriceCents,
@@ -48,6 +49,19 @@ describe("normalizeSku", () => {
     expect(normalizeSku("CNN SJ")).toBeNull();
     expect(normalizeSku("-CNN")).toBeNull();
     expect(normalizeSku("A".repeat(MAX_SKU_LENGTH + 1))).toBeNull();
+  });
+});
+
+describe("parseInventorySku", () => {
+  it("treats blank as none, and trims and uppercases the rest", () => {
+    expect(parseInventorySku("  ")).toEqual({ ok: true, value: null });
+    expect(parseInventorySku(" bin-a4.sj ")).toEqual({ ok: true, value: "BIN-A4.SJ" });
+  });
+
+  it("refuses what the SKU refuses", () => {
+    for (const bad of ["BIN A4", "-A4", "A/4", "A".repeat(MAX_SKU_LENGTH + 1)]) {
+      expect(parseInventorySku(bad), bad).toEqual({ ok: false });
+    }
   });
 });
 

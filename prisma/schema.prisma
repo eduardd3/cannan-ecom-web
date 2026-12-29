@@ -224,6 +224,9 @@ model ProductVariant {
   priceCents   Int
   stock        Int // running total of InventoryAdjustment.delta; CHECK (stock >= 0) in SQL
   sku          String   @unique
+  // Our own stock code, admin only: never on the storefront, in structured
+  // data, or in the Merchant feed. Null until entered.
+  inventorySku String?  @unique
   amazonAsin   String?
   gtin         String? // UPC/EAN from the packaging; null until entered, never invented
   // True only after gtin passes GS1's "Verified by GS1" lookup; needs a gtin

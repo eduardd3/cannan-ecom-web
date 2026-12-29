@@ -32,6 +32,7 @@ export default async function VariantInventoryPage({ params }: PageProps<"/adm/i
         <h1 className="mt-2 text-2xl font-bold text-adm-fg">{variant.product.name}</h1>
         <p className="mt-1 text-sm text-adm-muted">
           {variant.variantLabel && `${variant.variantLabel} · `}SKU {variant.sku}
+          {variant.inventorySku && ` · Inventory SKU ${variant.inventorySku}`}
           {variant.amazonAsin && ` · ASIN ${variant.amazonAsin}`}
           {!variant.isActive && " · variant off"}
         </p>

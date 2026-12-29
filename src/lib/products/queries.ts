@@ -79,6 +79,7 @@ export async function getAdminProduct(productId: number) {
         select: {
           id: true,
           sku: true,
+          inventorySku: true,
           option1Value: true,
           option2Value: true,
           priceCents: true,

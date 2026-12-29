@@ -32,6 +32,7 @@ export async function listInventory(filter: StockFilter | null) {
       select: {
         id: true,
         sku: true,
+        inventorySku: true,
         option1Value: true,
         option2Value: true,
         stock: true,
@@ -48,6 +49,7 @@ export async function listInventory(filter: StockFilter | null) {
     variants: variants.map((variant) => ({
       id: variant.id,
       sku: variant.sku,
+      inventorySku: variant.inventorySku,
       productName: variant.product.name,
       productStatus: variant.product.status,
       collectionName: variant.product.collection.name,
@@ -68,6 +70,7 @@ export async function getVariantInventory(variantId: number) {
     select: {
       id: true,
       sku: true,
+      inventorySku: true,
       option1Value: true,
       option2Value: true,
       stock: true,
