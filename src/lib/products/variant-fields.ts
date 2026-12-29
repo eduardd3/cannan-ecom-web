@@ -39,6 +39,13 @@ export function normalizeSku(value: string): string | null {
 
 export type Parsed<T> = { ok: true; value: T } | { ok: false };
 
+/** Optional: blank is null. Our own stock code, with the SKU's format; admin only. */
+export function parseInventorySku(value: string): Parsed<string | null> {
+  if (value.trim() === "") return { ok: true, value: null };
+  const inventorySku = normalizeSku(value);
+  return inventorySku ? { ok: true, value: inventorySku } : { ok: false };
+}
+
 /** Optional: blank is null. Otherwise 10 letters or digits, uppercased. */
 export function parseAsin(value: string): Parsed<string | null> {
   const asin = value.trim().toUpperCase();

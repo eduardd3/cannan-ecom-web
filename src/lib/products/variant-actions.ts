@@ -17,6 +17,7 @@ import {
   parseDimensions,
   MAX_MPN_LENGTH,
   parseGtin,
+  parseInventorySku,
   parseMpn,
   parseOptionPair,
   parsePriceCents,
@@ -37,6 +38,7 @@ export type VariantFormValues = {
   option2Value: string;
   price: string;
   sku: string;
+  inventorySku: string;
   amazonAsin: string;
   gtin: string;
   gtinVerified: boolean;
@@ -64,6 +66,7 @@ function readValues(formData: FormData): VariantFormValues {
     option2Value: text("option2Value"),
     price: text("price"),
     sku: text("sku"),
+    inventorySku: text("inventorySku"),
     amazonAsin: text("amazonAsin"),
     gtin: text("gtin"),
     // An unchecked checkbox isn't submitted at all.
@@ -94,6 +97,15 @@ function parseFields(values: VariantFormValues): { ok: true; fields: VariantFiel
 
   const sku = normalizeSku(values.sku);
   if (!sku) return { ok: false, field: "sku", message: "Enter a SKU: letters, digits, and - _ . only." };
+
+  const inventorySku = parseInventorySku(values.inventorySku);
+  if (!inventorySku.ok) {
+    return {
+      ok: false,
+      field: "inventorySku",
+      message: "An inventory SKU uses letters, digits, and - _ . only. Leave it blank if there isn't one.",
+    };
+  }
 
   const asin = parseAsin(values.amazonAsin);
   if (!asin.ok) {
@@ -130,6 +142,7 @@ function parseFields(values: VariantFormValues): { ok: true; fields: VariantFiel
       option: { option1Value, option2Value },
       priceCents,
       sku,
+      inventorySku: inventorySku.value,
       amazonAsin: asin.value,
       gtin: gtin.value,
       // Checked against the stored variant in ./variants, under its lock.

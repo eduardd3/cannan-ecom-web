@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { checkStockConsistency } from "@/lib/inventory/adjust";
 import { prisma } from "@/lib/prisma";
@@ -30,6 +30,7 @@ function fields(overrides: Partial<VariantFields> = {}): VariantFields {
     option: DEFAULT,
     priceCents: 2499,
     sku: `NEW-${sequence}`,
+    inventorySku: null,
     amazonAsin: null,
     gtin: null,
     gtinVerified: false,
@@ -205,6 +206,66 @@ describe("updateProductVariant", () => {
     const id = await add(product.id, { position: 3 });
     await updateProductVariant(id, fields({ position: null }));
     expect((await prisma.productVariant.findUniqueOrThrow({ where: { id } })).position).toBe(3);
+  });
+});
+
+describe("inventory SKUs", () => {
+  const codeOf = async (id: number) =>
+    (await prisma.productVariant.findUniqueOrThrow({ where: { id }, select: { inventorySku: true } })).inventorySku;
+
+  it("saves, keeps on later edits, and clears", async () => {
+    const product = await emptyProduct();
+    const id = await add(product.id, { inventorySku: "BIN-A4" });
+    expect(await codeOf(id)).toBe("BIN-A4");
+
+    expect(await updateProductVariant(id, fields({ inventorySku: "BIN-A4", priceCents: 100 }))).toEqual({ ok: true, id });
+    expect(await codeOf(id)).toBe("BIN-A4");
+
+    expect(await updateProductVariant(id, fields({ inventorySku: null }))).toEqual({ ok: true, id });
+    expect(await codeOf(id)).toBeNull();
+  });
+
+  it("lets any number of variants go without one", async () => {
+    const product = await emptyProduct("Size");
+    const ids = [await add(product.id, { option: size("S") }), await add(product.id, { option: size("M") })];
+    expect(await Promise.all(ids.map(codeOf))).toEqual([null, null]);
+  });
+
+  it("refuses one another variant uses, on add and on edit, and names its product", async () => {
+    const first = await emptyProduct();
+    await add(first.id, { inventorySku: "BIN-A4" });
+    const second = await emptyProduct("Size");
+    const id = await add(second.id, { option: size("S") });
+    const refusal = { ok: false, field: "inventorySku", message: `Inventory SKU BIN-A4 is already used by "${first.name}".` };
+
+    expect(
+      await createProductVariant(second.id, { ...fields({ option: size("M"), inventorySku: "BIN-A4" }), openingStock: 5 }, adminId),
+    ).toEqual(refusal);
+    expect(await prisma.productVariant.count({ where: { productId: second.id } })).toBe(1);
+    expect(await updateProductVariant(id, fields({ option: size("S"), inventorySku: "BIN-A4" }))).toEqual(refusal);
+    expect(await codeOf(id)).toBeNull();
+  });
+
+  it("names the right field when another save takes the code after the check", async () => {
+    const [a, b] = [await emptyProduct(), await emptyProduct()];
+    const [first, second] = [await add(a.id), await add(b.id)];
+
+    // An open transaction holds the code: the check can't see it yet, so the
+    // save gets as far as the unique index and waits there for the commit.
+    let save!: ReturnType<typeof updateProductVariant>;
+    await prisma.$transaction(async (tx) => {
+      await tx.productVariant.update({ where: { id: first }, data: { inventorySku: "BIN-A4" } });
+      save = updateProductVariant(second, fields({ inventorySku: "BIN-A4" }));
+      await vi.waitFor(async () => {
+        const [{ waiting }] = await prisma.$queryRaw<{ waiting: boolean }[]>`
+          SELECT EXISTS (
+            SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'
+          ) AS waiting`;
+        expect(waiting).toBe(true);
+      }, 3000);
+    });
+
+    expect(await save).toEqual({ ok: false, field: "inventorySku", message: "Another variant just took that inventory SKU." });
   });
 });
 

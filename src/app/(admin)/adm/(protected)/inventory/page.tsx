@@ -55,6 +55,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/adm/in
               <tr>
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-4 py-3 font-medium">SKU</th>
+                <th className="px-4 py-3 font-medium">Inventory SKU</th>
                 <th className="px-4 py-3 font-medium">Collection</th>
                 <th className="px-4 py-3 font-medium">Status</th>
                 <th className="px-4 py-3 text-right font-medium">Stock</th>
@@ -73,6 +74,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/adm/in
                     {variant.variantLabel && <div className="text-adm-muted">{variant.variantLabel}</div>}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs">{variant.sku}</td>
+                  <td className="px-4 py-3 font-mono text-xs">{variant.inventorySku ?? "—"}</td>
                   <td className="px-4 py-3 text-adm-muted">{variant.collectionName}</td>
                   <td className="px-4 py-3 text-adm-muted">
                     {variant.productStatus === "ACTIVE" ? "Listed" : variant.productStatus === "DRAFT" ? "Draft" : "Archived"}

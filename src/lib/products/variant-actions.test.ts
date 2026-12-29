@@ -42,6 +42,23 @@ describe("variant actions", () => {
     expect(invalidateCatalog).toHaveBeenCalledOnce();
   });
 
+  it("passes the inventory SKU on normalized, and blank as null", async () => {
+    vi.mocked(updateProductVariant).mockResolvedValue({ ok: true, id: 3 });
+    await updateVariantAction(null, form({ ...valid, variantId: "3", inventorySku: " bin-a4 " }));
+    expect(updateProductVariant).toHaveBeenLastCalledWith(3, expect.objectContaining({ inventorySku: "BIN-A4" }));
+    await updateVariantAction(null, form({ ...valid, variantId: "3", inventorySku: "" }));
+    expect(updateProductVariant).toHaveBeenLastCalledWith(3, expect.objectContaining({ inventorySku: null }));
+  });
+
+  it("refuses a bad inventory SKU, echoing what was typed", async () => {
+    expect(await updateVariantAction(null, form({ ...valid, variantId: "3", inventorySku: "bin a4" }))).toMatchObject({
+      ok: false,
+      field: "inventorySku",
+      values: { inventorySku: "bin a4" },
+    });
+    expect(updateProductVariant).not.toHaveBeenCalled();
+  });
+
   it("doesn't invalidate when the save fails", async () => {
     vi.mocked(updateProductVariant).mockResolvedValue({ ok: false, field: "sku", message: "Taken." });
     await updateVariantAction(null, form({ ...valid, variantId: "3" }));

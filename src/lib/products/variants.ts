@@ -20,6 +20,7 @@ export type VariantFields = {
   option: OptionValues; // both null = the product's default variant
   priceCents: number;
   sku: string; // normalized
+  inventorySku: string | null; // normalized; admin only
   amazonAsin: string | null;
   gtin: string | null; // check digit already verified
   gtinVerified: boolean; // the form's box; checked against the stored variant here
@@ -32,6 +33,7 @@ export type VariantField =
   | "option"
   | "priceCents"
   | "sku"
+  | "inventorySku"
   | "amazonAsin"
   | "gtin"
   | "gtinVerified"
@@ -51,6 +53,9 @@ export type VariantResult = { ok: true; id: number } | { ok: false; field?: Vari
 // 20261127030702_variant_gtin_verified_mpn).
 const VERIFIED_GTIN_INDEX = "ProductVariant_verified_gtin_key";
 
+// Prisma's name for the unique index on inventorySku.
+const INVENTORY_SKU_INDEX = "ProductVariant_inventorySku_key";
+
 // Thrown inside a transaction to roll it back while still returning a result.
 class Rollback extends Error {
   constructor(readonly result: Extract<VariantResult, { ok: false }>) {
@@ -67,11 +72,15 @@ async function run(fn: (tx: Prisma.TransactionClient) => Promise<VariantResult>)
     return await prisma.$transaction(fn);
   } catch (err) {
     if (err instanceof Rollback) return err.result;
-    // Backstop for the checks below: SKU, (product, option values), and
-    // verified GTINs are unique.
+    // Backstop for the checks below: SKU, inventory SKU, (product, option
+    // values), and verified GTINs are unique.
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       const target = String(err.meta?.target ?? "");
       if (target.includes("sku")) return fail("Another variant just took that SKU.", "sku");
+      // The pg adapter reports the index name, not meta.target.
+      if (JSON.stringify(err.meta ?? {}).includes(INVENTORY_SKU_INDEX)) {
+        return fail("Another variant just took that inventory SKU.", "inventorySku");
+      }
       // An expression index has no field list, so match its name anywhere in meta.
       if (JSON.stringify(err.meta ?? {}).includes(VERIFIED_GTIN_INDEX)) {
         return fail("Another variant just verified that GTIN.", "gtin");
@@ -157,6 +166,18 @@ async function assertSkuFree(tx: Prisma.TransactionClient, sku: string, exceptId
   }
 }
 
+/** Blank is always free: the unique index allows any number of nulls. */
+async function assertInventorySkuFree(tx: Prisma.TransactionClient, inventorySku: string | null, exceptId: number | null) {
+  if (inventorySku === null) return;
+  const holder = await tx.productVariant.findUnique({
+    where: { inventorySku },
+    select: { id: true, product: { select: { name: true } } },
+  });
+  if (holder && holder.id !== exceptId) {
+    throw new Rollback(fail(`Inventory SKU ${inventorySku} is already used by "${holder.product.name}".`, "inventorySku"));
+  }
+}
+
 /**
  * The GS1 verified box against the stored variant (null when adding), then,
  * when ticked, no other variant has the same number verified. Compared padded
@@ -204,6 +225,7 @@ export async function createProductVariant(
     const problem = optionProblem(product, fields.option, siblings);
     if (problem) return fail(problem, "option");
     await assertSkuFree(tx, fields.sku, null);
+    await assertInventorySkuFree(tx, fields.inventorySku, null);
     await assertGtinVerifiable(tx, fields, null, null);
 
     const last = await tx.productVariant.aggregate({ where: { productId }, _max: { position: true } });
@@ -213,6 +235,7 @@ export async function createProductVariant(
         ...fields.option,
         priceCents: fields.priceCents,
         sku: fields.sku,
+        inventorySku: fields.inventorySku,
         amazonAsin: fields.amazonAsin,
         gtin: fields.gtin,
         gtinVerified: fields.gtinVerified,
@@ -245,7 +268,7 @@ export async function createProductVariant(
 // ---------------------------------------------------------------------------
 
 /**
- * Edits a variant's option, price, SKU, ASIN, GTIN (and its verified box), model number, dimensions, and position. Stock isn't
+ * Edits a variant's option, price, SKU, inventory SKU, ASIN, GTIN (and its verified box), model number, dimensions, and position. Stock isn't
  * editable here: it changes only through the ledger (inventory page).
  * Past orders keep the SKU and price they were placed with.
  */
@@ -258,6 +281,7 @@ export async function updateProductVariant(variantId: number, fields: VariantFie
     const problem = optionProblem(current.product, fields.option, siblings);
     if (problem) return fail(problem, "option");
     await assertSkuFree(tx, fields.sku, variantId);
+    await assertInventorySkuFree(tx, fields.inventorySku, variantId);
     await assertGtinVerifiable(tx, fields, current, variantId);
 
     await tx.productVariant.update({
@@ -266,6 +290,7 @@ export async function updateProductVariant(variantId: number, fields: VariantFie
         ...fields.option,
         priceCents: fields.priceCents,
         sku: fields.sku,
+        inventorySku: fields.inventorySku,
         amazonAsin: fields.amazonAsin,
         gtin: fields.gtin,
         gtinVerified: fields.gtinVerified,
