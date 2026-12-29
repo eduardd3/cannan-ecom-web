@@ -2,8 +2,6 @@
 //
 // Which page numbers the collection page's controls show.
 
-import { start } from "repl";
-
 /** A page number, or a "…" standing in for two or more hidden pages. */
 export type PageSlot = number | "gap";
 
