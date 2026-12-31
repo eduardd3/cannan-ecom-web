@@ -47,6 +47,37 @@ afterEach(() => {
 const purchase = { transactionId: "cs_test_123", valueCents: 1999, currency: "usd" };
 const begin = { valueCents: 4500, currency: "usd" };
 
+describe("applyConsent", () => {
+  it("never loads the tag while ads are off", async () => {
+    const gtag = await freshGtag();
+
+    gtag.applyConsent(false);
+
+    expect(win.dataLayer).toBeUndefined();
+    expect(appendChild).not.toHaveBeenCalled();
+  });
+
+  it("loads the tag once ads are on, with ad personalization off before config", async () => {
+    const gtag = await freshGtag();
+
+    gtag.applyConsent(true);
+
+    expect(appendChild).toHaveBeenCalledTimes(1);
+    const commands = (win.dataLayer ?? []).map((entry) => Array.from(entry as ArrayLike<unknown>));
+    expect(commands).toEqual([
+      ["consent", "default", {
+        ad_storage: "granted",
+        ad_user_data: "granted",
+        ad_personalization: "denied",
+        analytics_storage: "denied",
+      }],
+      ["set", "allow_ad_personalization_signals", false],
+      ["js", expect.any(Date)],
+      ["config", "AW-TEST"],
+    ]);
+  });
+});
+
 describe("trackPurchase", () => {
   it("does nothing when NEXT_PUBLIC_GOOGLE_ADS_PURCHASE_SEND_TO is unset", async () => {
     vi.stubEnv(PURCHASE_ENV, undefined);

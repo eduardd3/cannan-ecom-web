@@ -63,8 +63,8 @@ const sections: PolicySection[] = [
         returns and refunds; to operate and secure accounts; to send messages
         about your account and orders; to respond to your inquiries; to prevent
         fraud and abuse; to comply with legal, tax, and accounting obligations;
-        and, unless you opt out, to measure the performance of our advertising.
-        We do not send marketing emails unless you choose to receive them.
+        and, if you accept advertising cookies, to measure the performance of
+        our advertising. We do not send marketing emails unless you choose to receive them.
       </p>
     ),
   },
@@ -81,11 +81,12 @@ const sections: PolicySection[] = [
           in connection with a sale or reorganization of our business.
         </p>
         <p>
-          We do not sell personal information. Unless you opt out, we share
-          identifiers and internet activity with Google LLC through the Google
-          tag for cross-context behavioral advertising, which California law
-          treats as &quot;sharing.&quot; We do not knowingly sell or share the
-          personal information of consumers under sixteen.
+          We do not sell personal information. If you accept advertising
+          cookies, we share identifiers and internet activity with Google LLC
+          through the Google tag to measure our advertising. We have turned off
+          ad personalization. California law may treat this as
+          &quot;sharing.&quot; We do not knowingly sell or share the personal
+          information of consumers under sixteen.
         </p>
       </>
     ),
@@ -97,9 +98,9 @@ const sections: PolicySection[] = [
       <p>
         We use necessary cookies to keep you signed in, to keep your cart for up
         to thirty days, and to remember your privacy choices for up to twelve
-        months. Stripe may set cookies during checkout to prevent fraud. Unless
-        you opt out, the Google tag uses advertising cookies to measure ad
-        performance; see{" "}
+        months. Stripe may set cookies during checkout to prevent fraud. The
+        Google tag loads only if you accept advertising cookies, and uses them
+        to measure ad performance; see{" "}
         <a href="https://policies.google.com/technologies/partner-sites">
           how Google uses this information
         </a>
@@ -113,7 +114,11 @@ const sections: PolicySection[] = [
     title: "Your privacy choices",
     content: (
       <>
-        <p>You may opt out of the sharing of your personal information at any time:</p>
+        <p>
+          Advertising is off unless you accept it. You may decline it, or
+          withdraw your consent and opt out of the sharing of your personal
+          information, at any time:
+        </p>
         <ul>
           <li>
             <strong>On our site:</strong> select &quot;Your Privacy Choices&quot;
@@ -209,7 +214,7 @@ export default function Privacy() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="December 18, 2026"
+      updated="December 30, 2026"
       lead={
         <p>
           This Privacy Policy describes how CANNAN LLC (&quot;Cannan,&quot;

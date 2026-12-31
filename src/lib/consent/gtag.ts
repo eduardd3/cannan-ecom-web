@@ -1,4 +1,7 @@
-// Consent Mode "Basic": the Google tag loads only when advertising is on.
+// Consent Mode "Basic": the Google tag loads only when advertising is on,
+// which takes the visitor's own choice (decide.ts). It measures ads only: ad
+// personalization is always off, because the pages someone views here can
+// reveal their religious beliefs.
 declare global {
   interface Window {
     dataLayer: unknown[];
@@ -38,9 +41,11 @@ export function applyConsent(adsOn: boolean): void {
     window.gtag("consent", "default", {
       ad_storage: "granted",
       ad_user_data: "granted",
-      ad_personalization: "granted",
+      ad_personalization: "denied",
       analytics_storage: "denied",
     });
+    // The tag's own switch for the same thing: no data for remarketing lists.
+    window.gtag("set", "allow_ad_personalization_signals", false);
     window.gtag("js", new Date());
     window.gtag("config", tagId);
 

@@ -39,8 +39,8 @@ describe("useConsentDecision", () => {
     const seen = renderProbe(await freshProvider());
 
     expect(seen[0]).toBeNull();
-    //  No stored choice and no GPC: ads on, banner shown.
-    expect(seen.at(-1)).toEqual({ adsOn: true, showBanner: true, gpcLocked: false });
+    //  No stored choice and no GPC: ads off, banner shown.
+    expect(seen.at(-1)).toEqual({ adsOn: false, showBanner: true, gpcLocked: false });
   });
 
   it("updates after Reject", async () => {
