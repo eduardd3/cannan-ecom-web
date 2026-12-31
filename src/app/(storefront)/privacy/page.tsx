@@ -46,6 +46,12 @@ const sections: PolicySection[] = [
           </li>
         </ul>
         <p>
+          We do not ask about your religion. Because we sell devotional items,
+          the pages you view and the products you buy may suggest an interest
+          in a religious tradition. We do not use this information to draw
+          conclusions about your beliefs.
+        </p>
+        <p>
           Payments are processed by Stripe, Inc. Card details are entered into
           fields provided by Stripe and are not received or stored by us. If you
           pay with a digital wallet, it provides us with the details needed to
@@ -63,8 +69,8 @@ const sections: PolicySection[] = [
         returns and refunds; to operate and secure accounts; to send messages
         about your account and orders; to respond to your inquiries; to prevent
         fraud and abuse; to comply with legal, tax, and accounting obligations;
-        and, unless you opt out, to measure the performance of our advertising.
-        We do not send marketing emails unless you choose to receive them.
+        and, only if you accept advertising cookies, to measure the performance
+        of our advertising. We do not send marketing emails unless you choose to receive them.
       </p>
     ),
   },
@@ -81,11 +87,19 @@ const sections: PolicySection[] = [
           in connection with a sale or reorganization of our business.
         </p>
         <p>
-          We do not sell personal information. Unless you opt out, we share
-          identifiers and internet activity with Google LLC through the Google
-          tag for cross-context behavioral advertising, which California law
-          treats as &quot;sharing.&quot; We do not knowingly sell or share the
-          personal information of consumers under sixteen.
+          We do not sell personal information for money. If you accept
+          advertising cookies, the Google tag loads when you begin checkout or
+          complete a purchase, so we can measure our advertising. It sends
+          Google LLC the type of event, the order subtotal and currency, a
+          transaction ID for purchases, the address and title of the checkout
+          or order-status page, advertising cookie and ad-click identifiers,
+          and standard browser and connection information, such as your IP
+          address. We do not send Google the names of the products you view or
+          buy, or the addresses of the product pages you view. We have turned
+          off ad personalization in the Google tag. California law may treat
+          this disclosure as &quot;sharing,&quot; so we give you the choices
+          described below. We do not knowingly sell or share the personal
+          information of consumers under sixteen.
         </p>
       </>
     ),
@@ -97,9 +111,10 @@ const sections: PolicySection[] = [
       <p>
         We use necessary cookies to keep you signed in, to keep your cart for up
         to thirty days, and to remember your privacy choices for up to twelve
-        months. Stripe may set cookies during checkout to prevent fraud. Unless
-        you opt out, the Google tag uses advertising cookies to measure ad
-        performance; see{" "}
+        months. Stripe may set cookies during checkout to prevent fraud. If you
+        accept advertising cookies, we load the Google tag when you begin
+        checkout or complete a purchase. It uses advertising cookies to measure
+        ad performance; see{" "}
         <a href="https://policies.google.com/technologies/partner-sites">
           how Google uses this information
         </a>
@@ -113,19 +128,26 @@ const sections: PolicySection[] = [
     title: "Your privacy choices",
     content: (
       <>
-        <p>You may opt out of the sharing of your personal information at any time:</p>
+        <p>
+          Advertising cookies are off unless you accept them. If you accept, you
+          may change your mind and opt out of the sharing of your personal
+          information at any time:
+        </p>
         <ul>
           <li>
             <strong>On our site:</strong> select &quot;Your Privacy Choices&quot;
-            at the bottom of any page, turn off Advertising, and save. You may
-            also select &quot;Reject all&quot; on the cookie notice. Your choice
-            applies to the browser and device you use and lasts twelve months.
+            at the bottom of any page, turn off Advertising, and save. We will
+            then stop reporting your checkouts and purchases to Google.
+            Advertising cookies already set may stay in your browser until they
+            expire or you delete them. Your choice applies to the browser and
+            device you use and lasts twelve months, after which we ask again.
           </li>
           <li>
             <strong>With Global Privacy Control:</strong> we process Global
             Privacy Control (GPC) signals in a frictionless manner. If your
             browser sends a GPC signal, we treat it as an opt-out request and do
-            not load the Google tag. To turn on GPC, use a browser that supports
+            not load the Google tag, even if you accepted advertising cookies
+            earlier. To turn on GPC, use a browser that supports
             it, such as Firefox, Brave, or DuckDuckGo, or a browser extension.
             See <a href="https://globalprivacycontrol.org">globalprivacycontrol.org</a>.
           </li>
@@ -209,7 +231,7 @@ export default function Privacy() {
     <PolicyTemplate
       eyebrow="Legal"
       title="Privacy Policy"
-      updated="December 18, 2026"
+      updated="December 30, 2026"
       lead={
         <p>
           This Privacy Policy describes how CANNAN LLC (&quot;Cannan,&quot;

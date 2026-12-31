@@ -10,7 +10,7 @@
 
 import { readStoredConsent, writeStoredConsent } from "./cookie";
 import { resolveConsent } from "./decide";
-import { applyConsent } from "./gtag";
+import { withdrawConsent } from "./gtag";
 import type { AdsChoice, ConsentDecision } from "./types";
 
 let decision: ConsentDecision | null = null;
@@ -46,16 +46,17 @@ function resolveNow(): ConsentDecision {
 }
 
 //  Called from the provider's mount effect. Only the first call does
-//  anything, so applyConsent runs once per page load even though React Strict
-//  Mode runs effects twice in dev, and even if the provider remounted.
+//  anything, so the choice is read once per page load even though React Strict
+//  Mode runs effects twice in dev, and even if the provider remounted. It never
+//  loads the Google tag: only a conversion does (gtag.ts).
 export function loadDecision() {
   if (decision !== null) return;
   decision = resolveNow();
   emit();
-  applyConsent(decision.adsOn);
 }
 
-//  A choice from the banner or the panel: store it, recompute, apply.
+//  A choice from the banner or the panel: store it, recompute, and tell
+//  the tag (if this page loaded it) when ads are now off.
 //  showBanner is forced off afterwards: the visitor just answered, so the
 //  banner goes away even if the cookie couldn't be stored (cookies blocked),
 //  which would otherwise make resolveConsent ask again on the spot.
@@ -63,5 +64,5 @@ export function saveChoice(ads: AdsChoice) {
   writeStoredConsent(ads);
   decision = { ...resolveNow(), showBanner: false };
   emit();
-  applyConsent(decision.adsOn);
+  if (!decision.adsOn) withdrawConsent();
 }

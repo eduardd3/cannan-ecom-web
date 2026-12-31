@@ -7,7 +7,8 @@ import { trackPurchase } from "@/lib/consent/gtag";
 import type { PurchaseConversionProps } from "@/lib/checkout/purchase-conversion";
 
 //  Reports the purchase to Google Ads once, after the consent provider has
-//  decided (and so has set up the tag), and only if ads are on. Renders
+//  decided, and only if ads are on. Reporting is what loads the Google tag, so
+//  use this only on pages whose address and title name no product. Renders
 //  nothing.
 //
 //  The ref stops a second call within this mount (Strict Mode's double

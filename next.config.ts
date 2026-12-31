@@ -26,6 +26,19 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  async headers() {
+    return [
+      //  Other sites, and scripts reading document.referrer, get only our
+      //  domain, never the page someone came from: product and collection
+      //  addresses can reveal religious beliefs. The browser default hides the
+      //  path from other sites only, not between our own pages. Pages that set
+      //  a stricter policy of their own (no-referrer) keep it.
+      {
+        source: "/:path*",
+        headers: [{ key: "Referrer-Policy", value: "strict-origin" }],
+      },
+    ];
+  },
   async redirects() {
     return [
       //  The homepage used to live at /home. It is served at / now, so retire

@@ -40,7 +40,7 @@ const cases = [
 
 describe.each(cases)("$name", ({ track, props, element }) => {
   //  React runs child effects before the provider's; before the provider has
-  //  decided (and set up the tag) nothing may be sent.
+  //  decided nothing may be sent.
   it("waits for the decision, then calls once with the exact props", () => {
     setDecision(null);
     const { rerender } = render(element());
