@@ -34,6 +34,36 @@ beforeEach(() => {
   document.cookie = "cannan_consent=; Max-Age=0; Path=/";
 });
 
+const click = (name: string) => act(async () => screen.getByRole("button", { name }).click());
+
+describe("cookie notice", () => {
+  it("links to the Privacy Policy", async () => {
+    renderProbe(await freshProvider());
+
+    expect(screen.getByRole("link", { name: "Privacy Policy" }).getAttribute("href")).toBe("/privacy");
+  });
+});
+
+describe("preferences panel", () => {
+  it("starts with Advertising off until the visitor accepts", async () => {
+    renderProbe(await freshProvider());
+
+    await click("Manage preferences");
+
+    expect(screen.getByRole("switch", { name: "Advertising" }).getAttribute("aria-checked")).toBe("false");
+  });
+
+  it("turns ads on when the visitor switches Advertising on and saves", async () => {
+    const seen = renderProbe(await freshProvider());
+
+    await click("Manage preferences");
+    await act(async () => screen.getByRole("switch", { name: "Advertising" }).click());
+    await click("Save preferences");
+
+    expect(seen.at(-1)).toEqual({ adsOn: true, showBanner: false, gpcLocked: false });
+  });
+});
+
 describe("useConsentDecision", () => {
   it("is null until the provider decides, then the decision", async () => {
     const seen = renderProbe(await freshProvider());

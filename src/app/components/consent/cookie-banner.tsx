@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { buttonClass, textLinkClass } from "@/app/components/form/styles";
 
 type CookieBannerProps = {
@@ -20,7 +21,9 @@ export default function CookieBanner({ onAccept, onReject, onManage }: CookieBan
     <section aria-label="Cookie notice" className="fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-linen text-charcoal">
       <div className="mx-auto w-full max-w-300 px-4 pt-5 pb-7 md:flex md:items-center md:gap-8 md:px-8 md:py-6">
         <p className="text-body-md leading-[1.55] md:flex-1">
-          We use cookies to operate our site and to measure the performance of our advertising.
+          We use necessary cookies to run our site. If you accept, we also use Google advertising
+          cookies and tell Google when you start checkout or make a purchase, so we can measure our
+          ads. See our <Link href="/privacy" className={textLinkClass}>Privacy Policy</Link>.
         </p>
         <div className="md:flex md:items-center md:gap-3">
           <div className="mt-4 grid grid-cols-2 gap-3 md:mt-0 md:flex">
