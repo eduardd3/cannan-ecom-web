@@ -105,8 +105,8 @@ export default function PrivacyChoicesPanel({ adsOn, gpcLocked, returnFocusTo, o
             <div>
               <p id={adsLabelId} className="text-label-ui">Advertising</p>
               <p id={adsDescriptionId} className="mt-1 text-caption leading-normal text-stone">
-                Off unless you turn it on. Tells Google when you start checkout or make a purchase,
-                so we can measure our ads. Not used to personalize ads.
+                With your consent, we use Google advertising cookies to measure checkouts and
+                purchases from our ads. Ad personalization is disabled.
               </p>
             </div>
             <Switch
