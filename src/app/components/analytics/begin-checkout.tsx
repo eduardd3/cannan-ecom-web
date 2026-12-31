@@ -12,7 +12,9 @@ type BeginCheckoutProps = {
 };
 
 //  Reports "begin checkout" to Google Ads once per mount, after the consent
-//  provider has decided, and only if ads are on. Renders nothing. There is no
+//  provider has decided, and only if ads are on. Reporting is what loads the
+//  Google tag, so use this only on pages whose address and title name no
+//  product. Renders nothing. There is no
 //  transaction id here; the conversion action counts one per ad click.
 export default function BeginCheckout({ valueCents, currency }: BeginCheckoutProps) {
   const decision = useConsentDecision();

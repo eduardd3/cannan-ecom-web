@@ -5,7 +5,7 @@ import type { ConsentDecision } from "@/lib/consent/types";
 
 //  The feature is on, and the real tag never loads.
 vi.mock("@/lib/consent/config", () => ({ GOOGLE_TAG_ID: "AW-TEST", consentEnabled: true }));
-vi.mock("@/lib/consent/gtag", () => ({ applyConsent: vi.fn() }));
+vi.mock("@/lib/consent/gtag", () => ({ withdrawConsent: vi.fn() }));
 
 //  The store keeps its decision in a module variable for the whole page
 //  load, so each test imports a fresh copy of the provider (and the store

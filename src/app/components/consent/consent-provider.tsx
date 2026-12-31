@@ -12,8 +12,8 @@ type ConsentContextValue = {
   //  panel closes. Passed in rather than read from document.activeElement,
   //  because Safari doesn't focus a button on click.
   openPreferences: (opener: HTMLElement) => void;
-  //  null until the provider has decided after mount (and applyConsent has
-  //  run), then the current decision, updated after every choice.
+  //  null until the provider has decided after mount, then the current
+  //  decision, updated after every choice.
   decision: ConsentDecision | null;
 };
 
@@ -24,7 +24,7 @@ export function useConsent() {
   return useContext(ConsentContext);
 }
 
-//  For code that must wait for the tag to be set up (conversion events).
+//  For code that must wait for the visitor's choice (conversion events).
 //  React runs a child's effects before its parent's, so a page's mount effect
 //  runs before this provider's loadDecision(). Waiting for a non-null decision
 //  makes the order explicit. Stays null forever when the feature is off.
@@ -44,8 +44,8 @@ function ConsentManager({ children }: { children: React.ReactNode }) {
   const decision = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
 
-  //  After mount, never during render: reads the cookie and GPC, decides,
-  //  applies once. See lib/consent/store.ts.
+  //  After mount, never during render: reads the cookie and GPC and decides
+  //  once. See lib/consent/store.ts.
   useEffect(() => {
     loadDecision();
   }, []);
